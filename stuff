@@ -1,12 +1,33 @@
-type crowdingLevel = "low" | "medium" | "high" | "extreme" 
-const crowdingValues: Record<crowdingLevel,number>= {low:1,
-medium:2,
-high:3,
-extreme:4};
+type severityLevel = "low" | "medium" | "high" | "extreme" 
+const severityValues: Record<severityLevel,number>= {low:1,
+medium:5,
+high:10,
+extreme:50};
 
-const reports: crowdingLevel[]=["low","medium","high","extreme",]
+const reports: severityLevel[]=["low","medium","high","extreme",]
+let averageSeverity: number|undefined = undefined;
 if (reports.length > 0) {
-  const totalCrowding = reports.reduce((accumulator, currentReport) => accumulator + crowdingValues[currentReport], 0);
-const averageCrowding = totalCrowding / reports.length;
+const totalSeverity = reports.reduce((accumulator, currentReport) => accumulator + severityValues[currentReport], 0);
+  averageSeverity = totalSeverity / reports.length;
 }
-let crowdingResult: number|"unknown" = "unknown";
+type severityResultType = "low" | "medium" | "high" | "extreme" | "unknown";
+let severityResult: severityResultType = "unknown";
+if (typeof averageSeverity === "number") {
+  if (averageSeverity < severityValues["medium"]) {
+    severityResult = "low";
+  } else if (averageSeverity < severityValues["high"]) {
+    severityResult = "medium";
+  } else if (averageSeverity < severityValues["extreme"]) {
+    severityResult = "high";
+  } else {
+    severityResult = "extreme";
+  }
+}
+const finalResult = {
+averageSeverity,
+  severityResult
+};
+const   finalResultString = JSON.stringify(finalResult, null, 2);
+const finalResultStringWithMessage = `The average severity level is ${finalResult.severityResult} with a numeric value of ${finalResult.averageSeverity}.`;
+const finalResultStringWithMessageAndTimestamp = `${finalResultStringWithMessage} Timestamp: ${new Date().toISOString()}`;
+type conditionType = "crowding" | "flooding" | "traffic" | "roadObstruction" | "weather" | "stopCondition"
