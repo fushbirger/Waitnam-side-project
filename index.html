@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+ <button id="getLocation">
+   Allow Location Access
+   <p id="locationStatus"></p>
+ </button>
+</body>
+<script>
+    const button = document.getElementById('getLocation');
+    button.addEventListener('click', () => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(showPosition,showError);
+        } else {
+            document.getElementById('locationStatus').innerText = "Geolocation is not supported by this browser.";
+        }
+    });
+
+    function showPosition(position) {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        document.getElementById('locationStatus').innerText = `Latitude: ${latitude}, Longitude: ${longitude}`;
+    }
+
+    function showError(error) {
+        switch(error.code) {
+            case error.PERMISSION_DENIED:
+                document.getElementById('locationStatus').innerText = "Allowing location access helps better use this app for both you and others";
+                break;
+            case error.POSITION_UNAVAILABLE:
+                document.getElementById('locationStatus').innerText = "Sorry, we couldn't retrieve your location.";
+                break;
+            case error.TIMEOUT:
+                document.getElementById('locationStatus').innerText = "Our bad, System couldn't retrieve the info.";
+                break;
+            default:
+                document.getElementById('locationStatus').innerText = "Sorry mate, something went wrong.";
+                break;
+        }
+    }
+</script>
+</html>

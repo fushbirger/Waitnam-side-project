@@ -12,9 +12,17 @@ let averageSeverity: number|undefined = undefined;
 const filteredReports = conditionReports.flatMap(report => report.conditions.filter(condition => condition.condition === currentCondition));
 const unknownReports = filteredReports.filter(report => report.severity === "unknown");
 const knownReports = filteredReports.filter(report => isKnownSeverity(report.severity));
-if (knownReports.length > 0) {
-  const totalSeverity = knownReports.reduce((accumulator, currentReport) => accumulator + severityValues[currentReport.severity], 0);
+if (filteredReports.length === 0) {
+  averageSeverity = undefined;
+} 
+else if (knownReports.length > 0) {
+  const totalSeverity = knownReports.reduce((accumulator, currentReport) => {
+    const severity = currentReport.severity;
+    return accumulator + (isKnownSeverity(severity) ? severityValues[severity] : 0);
+  }, 0);
   averageSeverity = totalSeverity / knownReports.length;
+}else {
+  averageSeverity = undefined;
 }
 type severityResultType = "low" | "medium" | "high" | "extreme" | "unknown";
 let severityResult: severityResultType = "unknown";
@@ -33,12 +41,19 @@ const finalResult = {
 averageSeverity,
   severityResult,
   unknownCount: unknownReports.length,
+  knownCount: knownReports.length,
 };
-const   finalResultString = JSON.stringify(finalResult, null, 2);
-const finalResultStringWithMessage = `The average severity level is ${finalResult.severityResult} with a numeric value of ${finalResult.averageSeverity}.`;
+let finalResultStringWithMessage = "";
+if (filteredReports.length === 0) {
+  finalResultStringWithMessage = "No reports found.";
+}
+else if (knownReports.length === 0) {
+  finalResultStringWithMessage = "All reports have unknown severity.";
+}
+else {
+  finalResultStringWithMessage = `The average severity level is ${finalResult.severityResult} with a numeric value of ${finalResult.averageSeverity} and ${finalResult.unknownCount} unknown reports and ${finalResult.knownCount} known reports.`;
+}
 const finalResultStringWithMessageAndTimestamp = `${finalResultStringWithMessage} Timestamp: ${new Date().toISOString()}`;
 type conditionType = "crowding" | "flooding" | "traffic" | "roadObstruction" | "weather" | "stopCondition"
 type conditionReport={timestamp: string;conditions: {condition: conditionType; severity: severityLevel|"unknown"}[]}
-
-
 
