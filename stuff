@@ -1,14 +1,20 @@
+declare const conditionReports: conditionReport[];
+declare const currentCondition: conditionType;
+function isKnownSeverity(severity: severityLevel | "unknown"): severity is severityLevel {
+  return ["low", "medium", "high", "extreme"].includes(severity);
+}
 type severityLevel = "low" | "medium" | "high" | "extreme" 
 const severityValues: Record<severityLevel,number>= {low:1,
 medium:5,
 high:10,
 extreme:50};
-
-const reports: severityLevel[]=["low","medium","high","extreme",]
 let averageSeverity: number|undefined = undefined;
-if (reports.length > 0) {
-const totalSeverity = reports.reduce((accumulator, currentReport) => accumulator + severityValues[currentReport], 0);
-  averageSeverity = totalSeverity / reports.length;
+const filteredReports = conditionReports.flatMap(report => report.conditions.filter(condition => condition.condition === currentCondition));
+const unknownReports = filteredReports.filter(report => report.severity === "unknown");
+const knownReports = filteredReports.filter(report => isKnownSeverity(report.severity));
+if (knownReports.length > 0) {
+  const totalSeverity = knownReports.reduce((accumulator, currentReport) => accumulator + severityValues[currentReport.severity], 0);
+  averageSeverity = totalSeverity / knownReports.length;
 }
 type severityResultType = "low" | "medium" | "high" | "extreme" | "unknown";
 let severityResult: severityResultType = "unknown";
@@ -25,9 +31,14 @@ if (typeof averageSeverity === "number") {
 }
 const finalResult = {
 averageSeverity,
-  severityResult
+  severityResult,
+  unknownCount: unknownReports.length,
 };
 const   finalResultString = JSON.stringify(finalResult, null, 2);
 const finalResultStringWithMessage = `The average severity level is ${finalResult.severityResult} with a numeric value of ${finalResult.averageSeverity}.`;
 const finalResultStringWithMessageAndTimestamp = `${finalResultStringWithMessage} Timestamp: ${new Date().toISOString()}`;
 type conditionType = "crowding" | "flooding" | "traffic" | "roadObstruction" | "weather" | "stopCondition"
+type conditionReport={timestamp: string;conditions: {condition: conditionType; severity: severityLevel|"unknown"}[]}
+
+
+
