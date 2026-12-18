@@ -1,0 +1,28 @@
+type BusStop = {id: string;
+    name: string;
+    latitude: number;
+    longitude: number;
+}
+
+type BusRoute = {id: string;
+    name: string;
+   coordinates: [number, number][];
+      stops: string[]};
+
+
+
+      type PhysicalBus = {id: string;
+     serviceId: string;
+     latitude: number; 
+     longitude: number; 
+     timestamp: string};
+
+
+    
+     type BusService = {id: string; 
+    name: string; 
+    serviceNumber: string;
+     routes: string[]};
+
+
+
