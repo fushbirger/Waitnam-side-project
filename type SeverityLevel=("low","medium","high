@@ -1,6 +1,0 @@
-type SeverityLevel=("low","medium","high","very high")
-const crowdingValues: Record<CrowdingLevel,number>= {low:1,
-medium:2,
-high:3,
-very high:4};
-const reports: SeverityLevel[]=["low","medium","high","very high"]
